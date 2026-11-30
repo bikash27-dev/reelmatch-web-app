@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reelmatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1eefb;--ink:#1d1b3a;--card:#fff;--mut:#6b6890;--acc:#e5586e;--gold:#f5b942;--line:#d9d4ee;--chip:#ebe7f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17152e;--ink:#f1eefb;--card:#221f45;--mut:#a4a0cc;--line:#37336a;--chip:#2c2958}}
+:root[data-theme="dark"]{--bg:#17152e;--ink:#f1eefb;--card:#221f45;--mut:#a4a0cc;--line:#37336a;--chip:#2c2958}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 'Instrument Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+.app{max-width:440px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.5px}.logo i{font-style:normal;color:var(--acc)}
+nav{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:99px}
+nav button{border:0;background:none;color:var(--ink);font:600 14px 'Instrument Sans';padding:8px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.connect{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.connect h2{font-size:30px;font-weight:800;line-height:1.1;margin-bottom:8px}
+.connect p{color:var(--mut);margin:0 0 16px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px 'Instrument Sans';margin-bottom:10px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font:600 16px 'Instrument Sans';cursor:pointer;background:var(--acc);color:#fff}
+.btn.alt{background:var(--chip);color:var(--ink);margin-top:8px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.stack{position:relative;height:560px;touch-action:pan-y}
+.card{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;cursor:grab;user-select:none;will-change:transform}
+.card:not(.top){transform:scale(.96) translateY(10px);opacity:.6;pointer-events:none}
+.stamp{position:absolute;top:18px;padding:4px 12px;border:3px solid;border-radius:8px;font:800 22px 'Bricolage Grotesque';opacity:0}
+.stamp.l{left:18px;color:var(--acc);transform:rotate(-10deg)}.stamp.p{right:18px;color:var(--mut);transform:rotate(10deg)}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.name{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
+.sub{color:var(--mut);font-size:14px}
+.score{flex:none;text-align:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 12px}
+.score b{display:block;font:800 28px/1 'Bricolage Grotesque'}.score span{font-size:12px}
+.bio{margin:0;font-size:15px}
+.sec{font:600 13px 'Instrument Sans';color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:8px;padding:5px 9px;font-size:13px}
+.chip.both{background:var(--gold);color:#1d1b3a;font-weight:600}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.track{height:8px;background:var(--chip);border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.posters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:auto}
+.poster{aspect-ratio:2/3;border-radius:8px;padding:6px;display:flex;align-items:flex-end;font:800 11px/1.1 'Bricolage Grotesque';color:#fff;overflow:hidden}
+.actions{display:flex;justify-content:center;gap:22px;margin-top:16px}
+.round{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:26px;cursor:pointer;color:var(--ink)}
+.round.like{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{text-align:center;padding:60px 20px;color:var(--mut)}
+.m{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque';color:#fff}
+.m p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.overlay{position:fixed;inset:0;background:rgba(15,13,35,.85);display:none;place-items:center;padding:20px;z-index:20}
+.overlay.on{display:grid}
+.ticket{background:var(--gold);color:#1d1b3a;border-radius:20px;padding:28px;max-width:360px;text-align:center}
+.ticket h2{font-size:38px;font-weight:800;line-height:1;margin-bottom:10px}
+.ticket .btn{background:#1d1b3a;margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.card.snap{transition:transform .25s}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">reel<i>match</i></div><nav id="nav" hidden><button class="on" data-t="d">Discover</button><button data-t="m">Matches <span id="mc"></span></button></nav></header>
+
+<section id="connect" class="connect">
+<h2>Find someone who loves the films you love.</h2>
+<p>Connect your Letterboxd profile and we’ll rank people by how well your taste lines up.</p>
+<input id="user" placeholder="Letterboxd username" autocomplete="off" aria-label="Letterboxd username">
+<button class="btn" id="go">Connect Letterboxd</button>
+<label class="btn alt" style="display:block;text-align:center">Upload your ratings.csv<input type="file" id="csv" accept=".csv,text/csv" hidden></label>
+<div class="note" id="cmsg" role="status">Export your data from Letterboxd (Settings > Data), unzip it and choose ratings.csv.</div>
+<button class="btn alt" id="demo">Try with a demo profile</button>
+<a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdkJjz-rUOj8aTC-KCkVXTIFd9dgWomGWr6tsAKafVzzGl23Q/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:8px;background:var(--gold);color:#1d1b3a">Join the waitlist</a>
+<div class="note">The file is read in your browser and isn’t uploaded anywhere. The prototype only knows 20 sample films, so just those get matched.</div>
+</section>
+
+<section id="disc" hidden><div class="note" id="imp" style="margin:0 0 8px"></div><div class="stack" id="stack"></div>
+<div class="actions"><button class="round" id="pass" aria-label="Pass">✕</button><button class="round like" id="like" aria-label="Like">♥</button></div></section>
+<section id="mat" hidden></section>
+<p class="note" style="text-align:center;margin-top:20px">Enjoying it? <a href="https://docs.google.com/forms/d/e/1FAIpQLSdkJjz-rUOj8aTC-KCkVXTIFd9dgWomGWr6tsAKafVzzGl23Q/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:600">Join the waitlist and share feedback</a></p>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true"><div class="ticket"><h2>It’s a match!</h2><p id="mt"></p><button class="btn" id="mk">Keep swiping</button></div></div>
+
+<script>
+var F=[["Parasite",2019,"Thriller"],["Spirited Away",2001,"Animation"],["Past Lives",2023,"Romance"],["Mad Max: Fury Road",2015,"Action"],["In the Mood for Love",2000,"Romance"],["Get Out",2017,"Horror"],["Everything Everywhere All at Once",2022,"Sci-Fi"],["Portrait of a Lady on Fire",2019,"Romance"],["Whiplash",2014,"Drama"],["Dune: Part Two",2024,"Sci-Fi"],["Hereditary",2018,"Horror"],["Lady Bird",2017,"Comedy"],["Oldboy",2003,"Thriller"],["Your Name",2016,"Animation"],["Pulp Fiction",1994,"Crime"],["Before Sunrise",1995,"Romance"],["Barbie",2023,"Comedy"],["Blade Runner 2049",2017,"Sci-Fi"],["The Grand Budapest Hotel",2014,"Comedy"],["Aftersun",2022,"Drama"]];
+var HUES=["#e5586e","#5b4bd6","#2a9d8f","#c9741b","#8e44ad","#2b6cb0"];
+var ME={0:5,2:4.5,1:5,6:4.5,7:4,13:4,15:4.5,19:4.5,18:3.5,9:3.5};
+var P=[
+{n:"Meera",c:"Mumbai",h:"meeraframes",bio:"Will cry at any film with a train station in it.",f:{2:5,4:4.5,7:5,15:4,1:4,19:4,13:4.5,11:3.5}},
+{n:"Arjun",c:"Delhi",h:"arjun_nolanfan",bio:"Sci-fi first, small talk never. Bring snacks to the IMAX.",f:{9:5,17:5,6:4,0:4.5,12:4,3:4,8:3.5,14:3.5}},
+{n:"Sana",c:"Bengaluru",h:"sana_screams",bio:"Horror marathons every Friday. Lights off or don’t come.",f:{10:5,5:4.5,0:4,12:4,17:3,3:3.5,14:4,8:4}},
+{n:"Dev",c:"Kolkata",h:"dev_slowcinema",bio:"Two hours of a man staring at a lake? Yes please.",f:{4:5,19:5,7:4.5,2:4,15:4,18:3,8:4,1:3.5}},
+{n:"Riya",c:"Pune",h:"riya_rewatches",bio:"Rewatched Lady Bird nine times. Ask me about the prom scene.",f:{11:5,16:4.5,18:4.5,1:4,6:4.5,13:3.5,2:3.5,14:3}},
+{n:"Kabir",c:"Hyderabad",h:"kabir_kinetic",bio:"If it has a car chase, I’ve seen it twice.",f:{3:5,14:4.5,8:4,9:4,12:3.5,0:3,17:4,6:3}}
+];
+function genreVec(m){var v={};for(var k in m){if(m[k]>=4){var g=F[k][2];v[g]=(v[g]||0)+1}}return v}
+function cos(a,b){var d=0,x=0,y=0,k;for(k in a){x+=a[k]*a[k];if(b[k])d+=a[k]*b[k]}for(k in b)y+=b[k]*b[k];return x&&y?d/Math.sqrt(x*y):0}
+function compat(p){var sh=Object.keys(p.f).filter(function(k){return k in ME});
+var ov=Math.min(sh.length/5,1);
+var rt=sh.length?sh.reduce(function(s,k){return s+1-Math.abs(ME[k]-p.f[k])/4},0)/sh.length:.5;
+var g=cos(genreVec(ME),genreVec(p.f));
+var both=sh.filter(function(k){return ME[k]>=4&&p.f[k]>=4});
+return{score:Math.round(100*(.35*ov+.3*rt+.35*g)),ov:ov,rt:rt,g:g,sh:sh,both:both}}
+P.forEach(function(p,i){p.cp=compat(p);p.hue=HUES[i%6]});
+P.sort(function(a,b){return b.cp.score-a.cp.score});
+var q=P.slice(),matches=[];
+var $=function(i){return document.getElementById(i)};
+function chip(k,c){return '<span class="chip '+(c||'')+'">'+F[k][0]+'</span>'}
+function bar(l,v){var p=Math.round(v*100);return '<div class="bar"><span>'+l+'</span><div class="track"><i style="width:'+p+'%"></i></div><span>'+p+'%</span></div>'}
+function cardHTML(p){var c=p.cp,top=Object.keys(p.f).sort(function(a,b){return p.f[b]-p.f[a]}).slice(0,4);
+return '<div class="stamp l">LIKE</div><div class="stamp p">PASS</div>'+
+'<div class="top-row"><div><div class="name">'+p.n+'</div><div class="sub">@'+p.h+' · '+p.c+'</div></div><div class="score"><b>'+c.score+'%</b><span>compatible</span></div></div>'+
+'<p class="bio">'+p.bio+'</p>'+
+'<div class="sec">'+(c.both.length?'You both loved':'Films you’ve both seen')+'</div><div class="chips">'+((c.both.length?c.both:c.sh).map(function(k){return chip(k,'both')}).join('')||'<span class="chip">No overlap yet</span>')+'</div>'+
+'<div class="bars">'+bar('Shared films',c.ov)+bar('Ratings',c.rt)+bar('Genres',c.g)+'</div>'+
+'<div class="sec">Their top picks</div><div class="posters">'+top.map(function(k,i){return '<div class="poster" style="background:linear-gradient(160deg,'+HUES[(k+i)%6]+',#1d1b3a)">'+F[k][0]+'</div>'}).join('')+'</div>'}
+function render(){var s=$('stack');s.innerHTML='';
+if(!q.length){s.innerHTML='<div class="empty"><h3 class="disp">You’ve seen everyone</h3><p>Check your matches, or start over.</p><button class="btn alt" id="rs">Start over</button></div>';$('rs').onclick=function(){q=P.slice();render()};return}
+q.slice(0,2).reverse().forEach(function(p,i,a){var d=document.createElement('div');d.className='card'+(i===a.length-1?' top':'');d.innerHTML=cardHTML(p);s.appendChild(d)});
+drag(s.querySelector('.top'))}
+function drag(el){var sx=0,dx=0,on=false;
+el.onpointerdown=function(e){on=true;sx=e.clientX;el.classList.remove('snap');el.setPointerCapture(e.pointerId)};
+el.onpointermove=function(e){if(!on)return;dx=e.clientX-sx;el.style.transform='translateX('+dx+'px) rotate('+dx/18+'deg)';el.querySelector('.l').style.opacity=Math.max(0,dx/100);el.querySelector('.p').style.opacity=Math.max(0,-dx/100)};
+el.onpointerup=function(){if(!on)return;on=false;if(dx>90)act(true);else if(dx<-90)act(false);else{el.classList.add('snap');el.style.transform='';el.querySelector('.l').style.opacity=0;el.querySelector('.p').style.opacity=0}dx=0}}
+function act(liked){if(!q.length)return;var p=q.shift();
+if(liked&&p.cp.score>=55&&!matches.includes(p)){matches.push(p);$('mc').textContent='('+matches.length+')';
+var k=p.cp.both[0]!==undefined?p.cp.both[0]:p.cp.sh[0];
+$('mt').textContent='You and '+p.n+' are '+p.cp.score+'% compatible.'+(k!==undefined?' Open with: “Have you rewatched '+F[k][0]+' lately?”':'');
+$('ov').classList.add('on')}
+render()}
+function showMatches(){var m=$('mat');m.innerHTML=matches.length?matches.map(function(p){var k=p.cp.both[0];return '<div class="m"><div class="av" style="background:'+p.hue+'">'+p.n[0]+'</div><div><h3 class="disp">'+p.n+' · '+p.cp.score+'%</h3><p>'+(k!==undefined?'Both loved '+F[k][0]:'Shared taste in '+Object.keys(genreVec(p.f)).join(', '))+'</p></div></div>'}).join(''):'<div class="empty">No matches yet. Like someone to start a conversation.</div>'}
+function tab(t){$('disc').hidden=t!=='d';$('mat').hidden=t!=='m';document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});if(t==='m')showMatches()}
+function start(){$('connect').hidden=true;$('nav').hidden=false;tab('d');render()}
+$('go').onclick=function(){if($('user').value.trim())start();else $('user').focus()};
+$('demo').onclick=start;
+$('pass').onclick=function(){act(false)};$('like').onclick=function(){act(true)};
+$('mk').onclick=function(){$('ov').classList.remove('on')};
+function parseCSV(t){var rows=[],r=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';rows.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+$('csv').onchange=function(e){var file=e.target.files[0];if(!file)return;var rd=new FileReader();
+rd.onload=function(){var rows=parseCSV(String(rd.result).replace(/^\uFEFF/,'')),h=(rows[0]||[]).map(function(x){return x.trim().toLowerCase()}),ni=h.indexOf('name'),yi=h.indexOf('year'),ri=h.indexOf('rating');
+if(ni<0||ri<0){$('cmsg').textContent='This doesn’t look like ratings.csv. It needs Name and Rating columns.';return}
+var me={},total=0;rows.slice(1).forEach(function(r){if(!r[ni])return;total++;var rt=parseFloat(r[ri]);if(!rt)return;F.forEach(function(f,k){if(f[0].toLowerCase()===r[ni].trim().toLowerCase()&&(yi<0||String(f[1])===(r[yi]||'').trim()))me[k]=rt})});
+var n=Object.keys(me).length;
+if(!n){$('cmsg').textContent='Read '+total+' rated films, but none are in the 20 sample films yet. Try the demo profile.';return}
+ME=me;P.forEach(function(p){p.cp=compat(p)});P.sort(function(a,b){return b.cp.score-a.cp.score});q=P.slice();
+start();$('imp').textContent='Imported '+total+' rated films. '+n+' matched the sample catalog and were used for scoring.'};
+rd.readAsText(file)};
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+</script>
+</body>
+</html>
